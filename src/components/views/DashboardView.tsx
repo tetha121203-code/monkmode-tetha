@@ -1,8 +1,8 @@
 import React from 'react';
-import { HABITS, TOTAL_DAYS } from '../../data/defaults';
+import { HABITS, TOTAL_DAYS, CORE_POST_GYM } from '../../data/defaults';
 import { DiaryEntry, HabitLog, ToeflDailyProgress, ToeflPhase, ToeflProgress, ToeflSchedule, WeightData, TryoutRecord } from '../../types';
 import { DashboardCalendar } from '../DashboardCalendar';
-import { Icon } from '../Icon';
+import { Icon, CyberShieldLogo } from '../Icon';
 import { ProgressBar } from '../ProgressBar';
 import { QuickNote } from '../QuickNote';
 import { CpnsScoreTrendChart } from '../CpnsScoreTrendChart';
@@ -36,6 +36,7 @@ interface DashboardViewProps {
   onCopyToDiary: (text: string) => void;
   tryouts?: TryoutRecord[];
   onAddTryout?: (record: TryoutRecord) => void;
+  recoveryProg?: { pagiDone: number; pagiTotal: number; malamDone: number; malamTotal: number };
 }
 
 const calculateHabitStreak = (habitId: string, habitLog: HabitLog): number => {
@@ -77,6 +78,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onCopyToDiary,
   tryouts = [],
   onAddTryout,
+  recoveryProg,
 }) => {
   const lastEntry = safeDiary.length > 0 ? safeDiary[safeDiary.length - 1] : null;
   const todayHabits = safeHL[dateKey] || {};
@@ -126,19 +128,20 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               width: 44, 
               height: 44, 
               borderRadius: 14, 
-              background: 'linear-gradient(135deg, #2563eb, #7c3aed)', 
+              background: 'rgba(8, 17, 38, 0.9)', 
+              border: '1px solid rgba(56, 189, 248, 0.4)',
               display: 'flex', 
               alignItems: 'center', 
               justifyContent: 'center',
-              boxShadow: '0 0 20px rgba(59, 130, 246, 0.6)',
+              boxShadow: '0 0 20px rgba(56, 189, 248, 0.35)',
               color: '#fff'
             }}
           >
-            <Icon name="zap" size={22} className="pulse-glow" />
+            <CyberShieldLogo size={28} />
           </div>
           <div>
             <div style={{ fontSize: 11, fontWeight: 800, color: 'var(--cyan)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-              MONK COCKPIT • {dayName.toUpperCase()}
+              OBSIDIAN COCKPIT • {dayName.toUpperCase()}
             </div>
             <div style={{ fontSize: 17, fontWeight: 900, color: '#ffffff', letterSpacing: '-0.01em' }}>
               Disiplin Tanpa Kompromi — Brutal Transformation
@@ -160,14 +163,21 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             className="btn btn-blue"
             style={{ fontSize: 12, padding: '8px 16px', fontWeight: 800 }}
           >
-            <Icon name="habits" size={16} /> Checklist Habit
+            <Icon name="habits" size={16} /> Daily Activity
           </button>
           <button 
             onClick={() => setTab('fitness')} 
             className="btn btn-ghost"
             style={{ fontSize: 12, padding: '8px 16px', fontWeight: 700 }}
           >
-            <Icon name="fitness" size={16} /> Workout Hari Ini
+            <Icon name="fitness" size={16} /> Fitness
+          </button>
+          <button 
+            onClick={() => setTab('recovery')} 
+            className="btn btn-ghost"
+            style={{ fontSize: 12, padding: '8px 16px', fontWeight: 700, color: 'var(--cyan)', borderColor: 'rgba(56, 189, 248, 0.35)' }}
+          >
+            <Icon name="recovery" size={16} /> Recovery
           </button>
         </div>
       </div>
@@ -286,33 +296,51 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             {HABITS.map(h => {
               const done = !!todayHabits[h.id];
               const streak = calculateHabitStreak(h.id, safeHL);
+              const isRec = h.id === 'recovery';
               return (
                 <div key={h.id} className={`habit-card${done ? ' done' : ''}`} onClick={() => toggleH(h.id)}>
                   <div className="habit-check">{done && <Icon name="check" size={13} />}</div>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13, fontWeight: 600, color: done ? 'var(--text3)' : 'var(--text)', flex: 1 }}>
-                    <span style={{ color: done ? 'var(--green)' : 'var(--blue-hover)' }}>
-                      <Icon name={h.iconName} size={16} />
-                    </span> 
-                    {h.label}
-                  </span>
+                  <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0 }}>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13, fontWeight: 700, color: done ? 'var(--text3)' : 'var(--text)' }}>
+                      <span style={{ color: done ? 'var(--green)' : h.color }}>
+                        <Icon name={h.iconName} size={16} />
+                      </span> 
+                      {h.label}
+                    </span>
+                    {isRec && recoveryProg && (
+                      <span style={{ fontSize: 11, color: 'var(--cyan)', fontWeight: 600, marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>
+                        Posture: Pagi {recoveryProg.pagiDone}/{recoveryProg.pagiTotal} · Malam {recoveryProg.malamDone}/{recoveryProg.malamTotal}
+                      </span>
+                    )}
+                  </div>
+                  {isRec && (
+                    <button
+                      type="button"
+                      className="btn btn-ghost"
+                      style={{ fontSize: 10, padding: '4px 8px', color: 'var(--cyan)' }}
+                      onClick={e => {
+                        e.stopPropagation();
+                        setTab('recovery');
+                      }}
+                      title="Buka Menu Recovery (Posture Correction)"
+                    >
+                      Buka →
+                    </button>
+                  )}
                   <div
                     style={{
                       display: 'flex',
                       alignItems: 'center',
                       gap: 4,
-                      fontSize: 10,
+                      fontSize: 11,
                       fontWeight: 800,
-                      padding: '3px 8px',
-                      borderRadius: 8,
-                      background: streak > 0 ? 'rgba(59, 130, 246, 0.2)' : 'rgba(255, 255, 255, 0.04)',
                       color: streak > 0 ? 'var(--cyan)' : 'var(--text3)',
-                      border: `1px solid ${streak > 0 ? 'rgba(56, 189, 248, 0.4)' : 'rgba(255, 255, 255, 0.08)'}`,
-                      boxShadow: streak > 0 ? '0 0 10px rgba(56, 189, 248, 0.2)' : 'none'
+                      fontVariantNumeric: 'tabular-nums'
                     }}
                     title={`Streak: ${streak} hari berturut-turut`}
                   >
                     <Icon name="flame" size={12} style={{ color: streak > 0 ? 'var(--cyan)' : 'var(--text3)' }} />
-                    <span>{streak} Hari</span>
+                    <span>{streak}d</span>
                   </div>
                 </div>
               );
@@ -367,6 +395,31 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 </div>
               );
             })}
+
+            {(ws.location === 'Gym' || ws.type?.includes('Gym')) && (
+              <>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 6, padding: '6px 10px', borderRadius: 8, background: 'rgba(56, 189, 248, 0.08)', border: '1px solid rgba(56, 189, 248, 0.25)' }}>
+                  <Icon name="shield" size={13} style={{ color: 'var(--cyan)' }} />
+                  <span style={{ fontSize: 10, fontWeight: 800, color: 'var(--cyan)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                    Core Wajib Pasca-Gym (4 Gerakan):
+                  </span>
+                </div>
+                {CORE_POST_GYM.map((ex, i) => {
+                  const done = isExDone(ex);
+                  return (
+                    <div key={`core-${i}`} className={`ex-card${done ? ' done' : ''}`} style={{ borderLeftColor: 'var(--cyan)' }} onClick={() => toggleEx(ex)}>
+                      <div className="ex-num" style={{ borderColor: 'var(--cyan)', color: 'var(--cyan)' }}>
+                        {done ? <Icon name="check" size={13} /> : `C${i + 1}`}
+                      </div>
+                      <div style={{ minWidth: 0, flex: 1 }}>
+                        <div className="ex-title">{ex.name}</div>
+                        <div className="ex-meta">{ex.detail} — {ex.target}</div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </>
+            )}
           </div>
           <ProgressBar cur={fp.done} tot={fp.total} cls="purple" />
         </div>

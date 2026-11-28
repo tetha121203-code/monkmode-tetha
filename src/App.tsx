@@ -10,6 +10,7 @@ import { DashboardView } from './components/views/DashboardView';
 import { HabitsView } from './components/views/HabitsView';
 import { DiaryView } from './components/views/DiaryView';
 import { FitnessView } from './components/views/FitnessView';
+import { RecoveryView } from './components/views/RecoveryView';
 import { ToeflView } from './components/views/ToeflView';
 import { SettingsModal } from './components/views/SettingsView';
 
@@ -19,7 +20,8 @@ import {
   DEFAULT_TOEFL,
   DEFAULT_TOEFL_SCHEDULE,
   DEFAULT_TRYOUTS,
-  SCAPULAR,
+  DEFAULT_RECOVERY,
+  CORE_POST_GYM,
   PROGRAM_START_DATE,
   TOTAL_DAYS
 } from './data/defaults';
@@ -34,22 +36,25 @@ import {
   ToeflProgress,
   ToeflSchedule,
   ToeflDailyProgress,
-  TryoutRecord
+  TryoutRecord,
+  RecoveryProtocol,
+  RecoveryLog
 } from './types';
 
-const NAV_ITEMS = [
+const BASE_NAV_ITEMS = [
   { id: 'dashboard', n: 'home', l: 'Overview' },
   { id: 'toefl', n: 'book', l: 'Deep Work & Study' },
   { id: 'habits', n: 'habits', l: 'Daily Activity' },
-  { id: 'diary', n: 'diary', l: 'Diary & AI' },
-  { id: 'fitness', n: 'fitness', l: 'Fitness' }
+  { id: 'fitness', n: 'fitness', l: 'Fitness' },
+  { id: 'recovery', n: 'recovery', l: 'Recovery' },
+  { id: 'diary', n: 'diary', l: 'Diary & AI' }
 ];
 
 export default function App() {
   const [uid, setUid] = useState<string | null>(() => localStorage.getItem('monk_mode_uid') || null);
   const [tab, setTab] = useState('dashboard');
   const [mob, setMob] = useState(window.innerWidth < 768);
-  const [slim, setSlim] = useState(false);
+  const [slim, setSlim] = useState<boolean>(() => localStorage.getItem('monk_sidebar_slim') === 'true');
   const [calOpen, setCalOpen] = useState(false);
   const [wtOpen, setWtOpen] = useState(false);
   const [settOpen, setSettOpen] = useState(false);
@@ -57,23 +62,26 @@ export default function App() {
 
   const [toeflPhase, setToeflPhase] = useState<string | null>(null);
 
-  // Firestore Real-time Sync Hooks
-  const [weight, setWeight, r2] = useSync<WeightData>('weight', { start: 78, current: 78, target: 63 }, uid);
-  const [exDone, setExDone, r3] = useSync<ExerciseLog>('exercises_v2', {}, uid);
-  const [workout, setWorkout, r6] = useSync<WorkoutSchedule>('workout_schedule_v4', DEFAULT_WORKOUT, uid);
-  const [streakNF, setStreakNF, r7] = useSync<Record<string, boolean>>('streak_nofap_v2', {}, uid);
-  const [streakNJ, setStreakNJ, r8] = useSync<Record<string, boolean>>('streak_nojunkfood_v2', {}, uid);
-  const [diary, setDiary, r9] = useSync<DiaryEntry[]>('diary_v2', [], uid);
-  const [habitLog, setHabitLog, r10] = useSync<HabitLog>('habit_log_v2', {}, uid);
-  const [weeklyAnalysis, setWeeklyAnalysis, r13] = useSync<WeeklyAnalysis[]>('weekly_analysis_v2', [], uid);
-  const [toeflData, setToeflData, r14] = useSync<ToeflPhase[]>('cpns_data_v1', DEFAULT_TOEFL, uid);
-  const [toeflProg, setToeflProg, r15] = useSync<ToeflProgress>('cpns_prog_v2', {}, uid);
-  const [toeflSched, setToeflSched, r16] = useSync<ToeflSchedule>('cpns_sched_v2', DEFAULT_TOEFL_SCHEDULE, uid);
-  const [toeflDaily, setToeflDaily, r17] = useSync<ToeflDailyProgress>('cpns_daily_v2', {}, uid);
-  const [quickNote, setQuickNote, r18] = useSync<string>('quick_notes_v1', '', uid);
-  const [tryouts, setTryouts, r19] = useSync<TryoutRecord[]>('cpns_tryouts_v2', DEFAULT_TRYOUTS, uid);
+  // Firestore Real-time Sync Hooks (v5 Clean Reset Namespace)
+  const [weight, setWeight, r2] = useSync<WeightData>('weight_v5', { start: 78, current: 78, target: 63 }, uid);
+  const [exDone, setExDone, r3] = useSync<ExerciseLog>('exercises_v5', {}, uid);
+  const [workout, setWorkout, r6] = useSync<WorkoutSchedule>('workout_schedule_v5', DEFAULT_WORKOUT, uid);
+  const [streakNF, , r7] = useSync<Record<string, boolean>>('streak_nofap_v5', {}, uid);
+  const [streakNJ, , r8] = useSync<Record<string, boolean>>('streak_nojunkfood_v5', {}, uid);
+  const [diary, setDiary, r9] = useSync<DiaryEntry[]>('diary_v5', [], uid);
+  const [habitLog, setHabitLog, r10] = useSync<HabitLog>('habit_log_v5', {}, uid);
+  const [weeklyAnalysis, setWeeklyAnalysis, r13] = useSync<WeeklyAnalysis[]>('weekly_analysis_v5', [], uid);
+  const [toeflData, setToeflData, r14] = useSync<ToeflPhase[]>('cpns_data_v5', DEFAULT_TOEFL, uid);
+  const [toeflProg, setToeflProg, r15] = useSync<ToeflProgress>('cpns_prog_v5', {}, uid);
+  const [toeflSched, setToeflSched, r16] = useSync<ToeflSchedule>('cpns_sched_v5', DEFAULT_TOEFL_SCHEDULE, uid);
+  const [toeflDaily, setToeflDaily, r17] = useSync<ToeflDailyProgress>('cpns_daily_v5', {}, uid);
+  const [quickNote, setQuickNote, r18] = useSync<string>('quick_notes_v5', '', uid);
+  const [tryouts, setTryouts, r19] = useSync<TryoutRecord[]>('cpns_tryouts_v5', DEFAULT_TRYOUTS, uid);
+  const [recoveryData, setRecoveryData, r20] = useSync<RecoveryProtocol>('recovery_data_v5', DEFAULT_RECOVERY, uid);
+  const [recoveryLog, setRecoveryLog, r21] = useSync<RecoveryLog>('recovery_log_v5', {}, uid);
 
-  const isReady = r2 && r3 && r6 && r7 && r8 && r9 && r10 && r13 && r14 && r15 && r16 && r17 && r18 && r19;
+  const isReady =
+    r2 && r3 && r6 && r7 && r8 && r9 && r10 && r13 && r14 && r15 && r16 && r17 && r18 && r19 && r20 && r21;
 
   useEffect(() => {
     if (uid) {
@@ -82,6 +90,10 @@ export default function App() {
       localStorage.removeItem('monk_mode_uid');
     }
   }, [uid]);
+
+  useEffect(() => {
+    localStorage.setItem('monk_sidebar_slim', String(slim));
+  }, [slim]);
 
   useEffect(() => {
     const handleResize = () => setMob(window.innerWidth < 768);
@@ -116,6 +128,30 @@ export default function App() {
   const safeToeflDaily = toeflDaily || {};
   const safeTryouts = Array.isArray(tryouts) ? tryouts : DEFAULT_TRYOUTS;
 
+  const safeRecoveryData: RecoveryProtocol =
+    recoveryData && Array.isArray(recoveryData.pagi) && Array.isArray(recoveryData.malam)
+      ? recoveryData
+      : DEFAULT_RECOVERY;
+  const safeRecoveryLog: RecoveryLog = recoveryLog || {};
+
+  const pagiDone = safeRecoveryData.pagi.filter(i => !!safeRecoveryLog[`${dateKey}-recovery-${i.id}`]).length;
+  const malamDone = safeRecoveryData.malam.filter(i => !!safeRecoveryLog[`${dateKey}-recovery-${i.id}`]).length;
+  const recoveryProg = {
+    pagiDone,
+    pagiTotal: safeRecoveryData.pagi.length,
+    malamDone,
+    malamTotal: safeRecoveryData.malam.length
+  };
+
+  const navItemsWithBadges = BASE_NAV_ITEMS.map(item =>
+    item.id === 'recovery'
+      ? {
+          ...item,
+          badge: `${pagiDone + malamDone}/${safeRecoveryData.pagi.length + safeRecoveryData.malam.length}`
+        }
+      : item
+  );
+
   const handleAddTryout = (record: TryoutRecord) => {
     setTryouts(prev => [record, ...(Array.isArray(prev) ? prev : DEFAULT_TRYOUTS)]);
   };
@@ -130,9 +166,10 @@ export default function App() {
       return { ...s, [exKey(ex)]: !s[exKey(ex)] };
     });
 
+  const isGymDay = ws.location === 'Gym' || ws.type?.includes('Gym');
   const priEx = (ws.exercises || []).filter(e => e.category === 'primary');
   const fp = (() => {
-    const all = [...priEx, ...SCAPULAR];
+    const all = isGymDay ? [...priEx, ...CORE_POST_GYM] : priEx;
     return { done: all.filter(e => isExDone(e)).length, total: all.length };
   })();
 
@@ -140,20 +177,20 @@ export default function App() {
   const toeflDone = allToeflItems.filter(id => safeToeflProg[id]).length;
   const toggleToeflProg = (id: string) => setToeflProg(p => ({ ...(p || {}), [id]: !p?.[id] }));
 
-  const countStreak = (obj: Record<string, boolean>) => {
+  const countHabitOrLegacyStreak = (habitId: string, legacyObj: Record<string, boolean>) => {
     let n = 0;
     const d = new Date(today);
     while (true) {
       const k = d.toISOString().split('T')[0];
-      if (!obj[k]) break;
+      if (!safeHL[k]?.[habitId] && !legacyObj[k]) break;
       n++;
       d.setDate(d.getDate() - 1);
     }
     return n;
   };
 
-  const nfStreak = countStreak(safeNF);
-  const njStreak = countStreak(safeNJ);
+  const nfStreak = countHabitOrLegacyStreak('nofap', safeNF);
+  const njStreak = countHabitOrLegacyStreak('nojunkfood', safeNJ);
 
   if (!uid) {
     return <AuthGate onLogin={setUid} />;
@@ -162,21 +199,21 @@ export default function App() {
   if (!isReady) {
     return (
       <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16, background: 'var(--bg)' }}>
-        <div className="spin-it red-glow" style={{ borderRadius: '50%' }}>
-          <Icon name="loader" size={32} style={{ color: 'var(--red)' }} />
+        <div className="spin-it" style={{ borderRadius: '50%' }}>
+          <Icon name="loader" size={32} style={{ color: 'var(--cyan)' }} />
         </div>
-        <span style={{ fontSize: 14, color: 'var(--text2)', fontWeight: 700, letterSpacing: '0.1em' }}>
-          MENGINISIASI PROTOKOL FIRESTORE...
+        <span style={{ fontSize: 13, color: 'var(--text2)', fontWeight: 700, letterSpacing: '0.1em' }}>
+          MENGINISIASI OBSIDIAN PROTOCOL...
         </span>
       </div>
     );
   }
 
-  const currentTabObj = NAV_ITEMS.find(n => n.id === tab);
+  const currentTabObj = BASE_NAV_ITEMS.find(n => n.id === tab);
 
   return (
     <div className="shell">
-      {/* 2026 Ambient Floating Glow Mesh */}
+      {/* Ambient Floating Glow Mesh */}
       <div className="ambient-glow-mesh" aria-hidden="true">
         <div className="ambient-orb ambient-orb-1" />
         <div className="ambient-orb ambient-orb-2" />
@@ -194,11 +231,11 @@ export default function App() {
             setSettOpen(true);
           }}
           onLogout={() => setUid(null)}
-          navItems={NAV_ITEMS}
+          navItems={navItemsWithBadges}
         />
       )}
 
-      <div className="main">
+      <div className={`main${!mob ? (slim ? ' main-slim' : ' main-expanded') : ''}`}>
         <Topbar
           currentTabLabel={currentTabObj?.l || 'Monk Mode'}
           fmtDate={fmtDate}
@@ -207,6 +244,8 @@ export default function App() {
           pct={pct}
           weight={weight}
           isMobile={mob}
+          slim={slim}
+          onToggleSlim={() => setSlim(p => !p)}
           onOpenCalendar={() => setCalOpen(true)}
           onOpenWeight={() => setWtOpen(true)}
           onOpenSettings={() => {
@@ -245,6 +284,7 @@ export default function App() {
               setQuickNote={setQuickNote}
               tryouts={safeTryouts}
               onAddTryout={handleAddTryout}
+              recoveryProg={recoveryProg}
               onCopyToDiary={(textText) => {
                 if (!textText) return;
                 const newEntry: DiaryEntry = {
@@ -256,7 +296,6 @@ export default function App() {
                   aiAnalysis: null
                 };
                 setDiary(prev => [...(prev || []), newEntry]);
-                alert('Catatan Quick Note berhasil ditambahkan ke Diary!');
               }}
             />
           )}
@@ -288,21 +327,8 @@ export default function App() {
               today={today}
               dateKey={dateKey}
               fmtDate={fmtDate}
-            />
-          )}
-
-          {tab === 'diary' && (
-            <DiaryView
-              diary={safeDiary}
-              setDiary={setDiary}
-              dateKey={dateKey}
-              fmtDate={fmtDate}
-              safeHL={safeHL}
-              today={today}
-              weeklyAnalysis={safeWeeklyAnalysis}
-              setWeeklyAnalysis={setWeeklyAnalysis}
-              studyDone={toeflDone}
-              totalStudy={allToeflItems.length}
+              setTab={setTab}
+              recoveryProg={recoveryProg}
             />
           )}
 
@@ -321,25 +347,51 @@ export default function App() {
               toggleEx={toggleEx}
             />
           )}
+
+          {tab === 'recovery' && (
+            <RecoveryView
+              recoveryData={safeRecoveryData}
+              setRecoveryData={setRecoveryData}
+              recoveryLog={safeRecoveryLog}
+              setRecoveryLog={setRecoveryLog}
+              habitLog={safeHL}
+              setHabitLog={setHabitLog}
+              dateKey={dateKey}
+              fmtDate={fmtDate}
+              today={today}
+            />
+          )}
+
+          {tab === 'diary' && (
+            <DiaryView
+              diary={safeDiary}
+              setDiary={setDiary}
+              dateKey={dateKey}
+              fmtDate={fmtDate}
+              safeHL={safeHL}
+              today={today}
+              weeklyAnalysis={safeWeeklyAnalysis}
+              setWeeklyAnalysis={setWeeklyAnalysis}
+              studyDone={toeflDone}
+              totalStudy={allToeflItems.length}
+            />
+          )}
         </div>
       </div>
-
-      {mob && <MobileNav tab={tab} setTab={setTab} navItems={NAV_ITEMS} />}
 
       {/* Calendar Timeline Modal */}
       <Modal open={calOpen} onClose={() => setCalOpen(false)} title={`Timeline — ${TOTAL_DAYS} Hari Protocol (Akhir Tahun 2026)`} wide>
         <div style={{ marginBottom: 20, display: 'flex', gap: 16, fontSize: 13, color: 'var(--text2)', flexWrap: 'wrap', alignItems: 'center' }}>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span className="glow-dot" style={{ background: 'var(--blue)' }} />
+          <span>
             Mulai: <b style={{ color: 'var(--text)' }}>12 Oktober 2026</b>
           </span>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span className="glow-dot purple" />
+          <span>·</span>
+          <span>
             Selesai: <b style={{ color: 'var(--text)' }}>{end.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</b>
           </span>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span className="glow-dot" style={{ background: 'var(--cyan)' }} />
-            Hari ini: <b className="text-glow-blue" style={{ color: 'var(--cyan)', fontWeight: 800 }}>Day {dayN} ({pct}%)</b>
+          <span>·</span>
+          <span>
+            Hari ini: <b style={{ color: 'var(--cyan)', fontWeight: 800 }}>Day {dayN} ({pct}%)</b>
           </span>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(42px, 1fr))', gap: 8, maxHeight: '60vh', overflowY: 'auto', paddingRight: 4 }}>
@@ -361,20 +413,19 @@ export default function App() {
                   justifyContent: 'center',
                   fontSize: 12,
                   fontWeight: 800,
-                  background: cur 
-                    ? 'linear-gradient(135deg, #2563eb, #7c3aed)' 
-                    : past 
-                    ? 'rgba(37, 99, 235, 0.16)' 
+                  fontVariantNumeric: 'tabular-nums',
+                  background: cur
+                    ? 'linear-gradient(135deg, #2563eb, #0ea5e9)'
+                    : past
+                    ? 'rgba(37, 99, 235, 0.16)'
                     : 'rgba(14, 23, 53, 0.6)',
                   color: cur ? '#fff' : past ? 'var(--blue-hover)' : 'var(--text3)',
-                  border: cur 
-                    ? '1px solid #93c5fd' 
-                    : past 
-                    ? '1px solid rgba(59, 130, 246, 0.3)' 
+                  border: cur
+                    ? '1px solid #38bdf8'
+                    : past
+                    ? '1px solid rgba(59, 130, 246, 0.3)'
                     : '1px solid rgba(255, 255, 255, 0.05)',
-                  boxShadow: cur 
-                    ? '0 0 20px rgba(59, 130, 246, 0.7), 0 0 30px rgba(139, 92, 246, 0.5)' 
-                    : 'none',
+                  boxShadow: cur ? '0 0 18px rgba(56, 189, 248, 0.5)' : 'none',
                   transition: 'all 0.2s ease',
                   cursor: 'default'
                 }}
@@ -389,11 +440,11 @@ export default function App() {
       {/* Weight Modal */}
       <Modal open={wtOpen} onClose={() => setWtOpen(false)} title="Update Berat Badan (Target 63kg)">
         <div style={{ marginBottom: 24, textAlign: 'center' }}>
-          <div className="text-glow-blue" style={{ fontSize: 58, fontWeight: 900, color: 'var(--text)', lineHeight: 1, marginBottom: 8, letterSpacing: '-0.02em' }}>
+          <div style={{ fontSize: 58, fontWeight: 900, color: 'var(--text)', lineHeight: 1, marginBottom: 8, letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' }}>
             {weight.current}<span style={{ fontSize: 22, color: 'var(--cyan)', fontWeight: 600, marginLeft: 4 }}>kg</span>
           </div>
           <div style={{ fontSize: 13, color: 'var(--text2)', marginBottom: 18 }}>
-            Target <b style={{ color: 'var(--cyan)' }}>{weight.target}kg</b> — progress turun <strong style={{ color: 'var(--green)', textShadow: '0 0 10px rgba(16, 185, 129, 0.5)' }}>{(weight.start - weight.current).toFixed(1)}kg</strong> dari {weight.start}kg
+            Target <b style={{ color: 'var(--cyan)' }}>{weight.target}kg</b> — progress turun <strong style={{ color: 'var(--green)' }}>{(weight.start - weight.current).toFixed(1)}kg</strong> dari {weight.start}kg
           </div>
           <ProgressBar cur={Math.max(0, weight.start - weight.current)} tot={Math.max(0.1, weight.start - weight.target)} cls="r" />
         </div>
@@ -442,6 +493,7 @@ export default function App() {
         setToeflDaily={setToeflDaily}
         setTryouts={setTryouts}
         setWeeklyAnalysis={setWeeklyAnalysis}
+        setRecoveryLog={setRecoveryLog}
       />
 
       {/* Mobile Bottom Navigation */}
@@ -449,7 +501,7 @@ export default function App() {
         <MobileNav
           tab={tab}
           setTab={setTab}
-          navItems={NAV_ITEMS}
+          navItems={BASE_NAV_ITEMS}
         />
       )}
     </div>

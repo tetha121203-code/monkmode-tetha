@@ -219,60 +219,87 @@ input, button, select, textarea {
   z-index: 1;
 }
 
-/* Minimalist Dark Blue & Violet Sidebar */
+/* Obsidian Cyber-Athletic Fixed Collapsible Sidebar */
 .sidebar {
   width: 268px;
   height: 100vh;
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  bottom: 0;
   overflow-y: auto;
-  overflow-x: hidden;
-  background: rgba(5, 9, 24, 0.88);
-  backdrop-filter: blur(20px);
-  border-right: 1px solid var(--sb-border);
+  overflow-x: visible;
+  background: rgba(4, 8, 20, 0.92);
+  backdrop-filter: blur(24px);
+  border-right: 1px solid rgba(56, 189, 248, 0.2);
   display: flex;
   flex-direction: column;
-  padding: 22px 16px;
+  padding: 20px 14px;
   flex-shrink: 0;
-  transition: width 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-  z-index: 40;
-  box-shadow: 4px 0 25px rgba(0, 0, 0, 0.5);
+  transition: width 0.26s cubic-bezier(0.16, 1, 0.3, 1), padding 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 50;
+  box-shadow: 6px 0 32px rgba(0, 0, 0, 0.65);
 }
 
 .sidebar.slim {
-  width: 76px;
-  padding: 22px 12px;
+  width: 78px;
+  padding: 20px 10px;
+}
+
+.sb-edge-toggle {
+  position: absolute;
+  top: 74px;
+  right: -12px;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: #081229;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: var(--cyan);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 60;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.sb-edge-toggle:hover {
+  background: #0e2147;
+  border-color: #38bdf8;
+  transform: scale(1.1);
 }
 
 .sb-top {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding-bottom: 20px;
+  padding-bottom: 18px;
   border-bottom: 1px solid var(--sb-border);
-  margin-bottom: 16px;
+  margin-bottom: 14px;
   flex-shrink: 0;
 }
 
 .sb-logo {
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+  background: linear-gradient(135deg, rgba(8, 19, 44, 0.95) 0%, rgba(15, 31, 68, 0.95) 100%);
   color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 800;
   flex-shrink: 0;
-  box-shadow: 0 0 20px rgba(59, 130, 246, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.3);
-  border: 1px solid rgba(167, 139, 250, 0.4);
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
 }
 
 .sb-logo:hover {
-  transform: scale(1.05) rotate(2deg);
-  box-shadow: 0 0 28px rgba(139, 92, 246, 0.65);
+  transform: scale(1.04);
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.55);
 }
 
 .sb-title {
@@ -282,12 +309,11 @@ input, button, select, textarea {
   letter-spacing: 0.04em;
   text-transform: uppercase;
   line-height: 1.2;
-  text-shadow: 0 0 12px rgba(255, 255, 255, 0.2);
 }
 
 .sb-sub {
   font-size: 10px;
-  color: var(--text3);
+  color: var(--cyan);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -297,7 +323,7 @@ input, button, select, textarea {
 .sb-nav {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
   flex: 1;
   overflow-y: auto;
   min-height: 0;
@@ -308,7 +334,7 @@ input, button, select, textarea {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 11px 15px;
+  padding: 11px 14px;
   border-radius: 12px;
   font-size: 13px;
   font-weight: 600;
@@ -316,7 +342,7 @@ input, button, select, textarea {
   background: transparent;
   border: 1px solid transparent;
   cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
   width: 100%;
   text-align: left;
   flex-shrink: 0;
@@ -324,44 +350,43 @@ input, button, select, textarea {
 }
 
 .nb:hover {
-  background: var(--sb-hover);
+  background: rgba(14, 26, 56, 0.85);
   color: #ffffff;
-  border-color: rgba(59, 130, 246, 0.25);
-  box-shadow: 0 0 15px rgba(59, 130, 246, 0.15);
-  transform: translateX(3px);
+  border-color: rgba(56, 189, 248, 0.28);
+  transform: translateX(2px);
 }
 
 .nb.on {
-  background: linear-gradient(135deg, rgba(37, 99, 235, 0.28) 0%, rgba(124, 58, 237, 0.22) 100%);
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.22) 0%, rgba(37, 99, 235, 0.22) 100%);
   color: #ffffff;
   font-weight: 700;
-  border: 1px solid rgba(96, 165, 250, 0.55);
-  box-shadow: 0 0 20px rgba(59, 130, 246, 0.35), inset 0 0 14px rgba(139, 92, 246, 0.18);
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.22);
 }
 
 .nb.on::before {
   content: '';
   position: absolute;
   left: 0;
-  top: 15%;
-  bottom: 15%;
+  top: 18%;
+  bottom: 18%;
   width: 3px;
   border-radius: 0 4px 4px 0;
-  background: linear-gradient(180deg, #38bdf8, #8b5cf6);
-  box-shadow: 0 0 10px #38bdf8;
+  background: linear-gradient(180deg, #38bdf8, #10b981);
+  box-shadow: 0 0 8px #38bdf8;
 }
 
 .sb-foot {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  padding-top: 16px;
+  padding-top: 14px;
   border-top: 1px solid var(--sb-border);
   margin-top: auto;
   flex-shrink: 0;
 }
 
-/* Main Content Area */
+/* Fluid Main Content Area synced with Fixed Sidebar */
 .main {
   flex: 1;
   display: flex;
@@ -370,22 +395,31 @@ input, button, select, textarea {
   min-height: 100vh;
   background: transparent;
   overflow-x: hidden;
+  transition: margin-left 0.26s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Topbar Header with 2026 Glassmorphism & Neon Glow */
+.main.main-expanded {
+  margin-left: 268px;
+}
+
+.main.main-slim {
+  margin-left: 78px;
+}
+
+/* Topbar Header with Obsidian Glassmorphism */
 .topbar {
   height: 70px;
-  background: rgba(5, 9, 22, 0.84);
-  backdrop-filter: blur(20px);
-  border-bottom: 1px solid rgba(59, 130, 246, 0.2);
+  background: rgba(4, 8, 20, 0.86);
+  backdrop-filter: blur(22px);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.18);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 32px;
+  padding: 0 clamp(18px, 2.5vw, 36px);
   position: sticky;
   top: 0;
   z-index: 30;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5), 0 0 20px rgba(59, 130, 246, 0.08);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
 }
 
 .tb-title {
@@ -393,7 +427,6 @@ input, button, select, textarea {
   font-weight: 900;
   color: #ffffff;
   letter-spacing: -0.01em;
-  text-shadow: 0 0 16px rgba(255, 255, 255, 0.25);
   display: flex;
   align-items: center;
   gap: 10px;
@@ -420,28 +453,27 @@ input, button, select, textarea {
   display: flex;
   align-items: center;
   gap: 10px;
-  background: rgba(9, 16, 36, 0.75);
-  border: 1px solid rgba(59, 130, 246, 0.25);
+  background: rgba(8, 16, 36, 0.78);
+  border: 1px solid rgba(56, 189, 248, 0.24);
   padding: 8px 16px;
   border-radius: 12px;
   cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
   position: relative;
   overflow: hidden;
   backdrop-filter: blur(12px);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .stat-chip:hover {
-  background: rgba(14, 23, 53, 0.9);
-  border-color: var(--blue-hover);
-  box-shadow: 0 0 22px rgba(59, 130, 246, 0.4), 0 6px 18px rgba(0, 0, 0, 0.4);
-  transform: translateY(-2px);
+  background: rgba(14, 26, 56, 0.92);
+  border-color: var(--cyan);
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.3);
+  transform: translateY(-1px);
 }
 
 .stat-chip.purple:hover {
   border-color: var(--purple-light);
-  box-shadow: 0 0 22px rgba(139, 92, 246, 0.4), 0 6px 18px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 0 18px rgba(139, 92, 246, 0.3);
 }
 
 .chip-label {
@@ -461,9 +493,9 @@ input, button, select, textarea {
 }
 
 .page {
-  padding: 26px 32px 48px 32px;
+  padding: clamp(20px, 2.5vw, 32px) clamp(18px, 2.8vw, 40px) 64px;
   flex: 1;
-  max-width: 1440px;
+  max-width: 1680px;
   width: 100%;
   margin: 0 auto;
 }

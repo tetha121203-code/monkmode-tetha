@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { DEFAULT_WORKOUT, DAYS, SCAPULAR } from '../../data/defaults';
+import { DEFAULT_WORKOUT, DAYS, CORE_POST_GYM } from '../../data/defaults';
 import { Exercise, ExerciseLog, WorkoutDay, WorkoutSchedule } from '../../types';
 import { Icon } from '../Icon';
 import { Modal } from '../Modal';
@@ -90,17 +90,31 @@ export const FitnessView: React.FC<FitnessViewProps> = ({
       return { ...s, [day]: { ...d, [f]: v } };
     });
 
+  const isGymToday = ws.location === 'Gym' || ws.type?.includes('Gym');
   const priToday = (ws.exercises || []).filter(e => e.category === 'primary');
   const priDone = priToday.filter(e => isExDone(e)).length;
-  const scapDone = SCAPULAR.filter(e => isExDone(e)).length;
-  const totalDone = priDone + scapDone;
-  const totalTot = priToday.length + SCAPULAR.length;
+  const coreDone = CORE_POST_GYM.filter(e => isExDone(e)).length;
+  const totalDone = priDone + (isGymToday ? coreDone : 0);
+  const totalTot = priToday.length + (isGymToday ? CORE_POST_GYM.length : 0);
+
+  // Check if current stored workout still uses the previous 3-set or non-updated Kamis Core & Hand split
+  const hasOldGymFormat =
+    ['Senin', 'Rabu', 'Sabtu'].some(d => {
+      const dayObj = safeWO[d];
+      return dayObj?.exercises?.some(e => e.detail?.includes('3 ×') || e.sets === 3);
+    }) || !safeWO['Kamis']?.type?.includes('Core & Hand');
+
+  const applyNew4To5SetSchedule = () => {
+    if (confirm('Terapkan jadwal latihan terbaru (termasuk Kamis: Core & Hand, Gym 4–5 Set & Core Wajib Pasca-Gym) ke seluruh jadwal?')) {
+      setWorkout(DEFAULT_WORKOUT);
+    }
+  };
 
   const viewWS = safeWO[view === 'today' ? dayName : selDay] || { type: 'Rest', focus: '-', exercises: [] };
   const viewPri = (viewWS.exercises || []).filter(e => e.category === 'primary');
 
   return (
-    <div className="fade-up" style={{ display: 'flex', flexDirection: 'column', gap: 20, maxWidth: 800, margin: '0 auto' }}>
+    <div className="fade-up" style={{ display: 'flex', flexDirection: 'column', gap: 20, width: '100%' }}>
       <div className="between" style={{ flexWrap: 'wrap', gap: 16 }}>
         <div>
           <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--text)', letterSpacing: '-0.02em', marginBottom: 4 }}>
@@ -136,6 +150,43 @@ export const FitnessView: React.FC<FitnessViewProps> = ({
           ))}
         </div>
       </div>
+
+      {hasOldGymFormat && (
+        <div
+          style={{
+            padding: '14px 18px',
+            borderRadius: 12,
+            background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(225, 29, 72, 0.15) 100%)',
+            border: '1px solid rgba(245, 158, 11, 0.4)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: 12
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <div style={{ color: '#fbbf24', flexShrink: 0 }}>
+              <Icon name="warn" size={22} />
+            </div>
+            <div>
+              <div style={{ fontSize: 14, fontWeight: 800, color: '#fbbf24' }}>
+                Pembaruan Protokol: Semua Gerakan Gym Wajib 4–5 Set (Gaboleh 3) & Core Baru!
+              </div>
+              <div style={{ fontSize: 12, color: 'var(--text2)', marginTop: 2 }}>
+                Jadwal tersimpan Anda masih memuat gerakan 3 set. Klik tombol berikut untuk menyinkronkan seluruh latihan gym ke 4–5 set & latihan core pasca-gym.
+              </div>
+            </div>
+          </div>
+          <button
+            onClick={applyNew4To5SetSchedule}
+            className="btn btn-amber"
+            style={{ fontSize: 12, padding: '8px 16px', fontWeight: 800, whiteSpace: 'nowrap' }}
+          >
+            Terapkan 4–5 Set & Core Sekarang ⚡
+          </button>
+        </div>
+      )}
 
       {view === 'today' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -179,12 +230,12 @@ export const FitnessView: React.FC<FitnessViewProps> = ({
 
             <ProgressBar cur={totalDone} tot={totalTot} />
 
-            <div style={{ display: 'flex', gap: 16, marginTop: 12, fontSize: 13, color: 'var(--text2)', fontWeight: 600 }}>
+            <div style={{ display: 'flex', gap: 16, marginTop: 12, fontSize: 13, color: 'var(--text2)', fontWeight: 600, flexWrap: 'wrap' }}>
               <span>
                 Inti: <strong style={{ color: 'var(--text)' }}>{priDone}/{priToday.length}</strong>
               </span>
               <span>
-                Scapular: <strong style={{ color: 'var(--text)' }}>{scapDone}/{SCAPULAR.length}</strong>
+                Core Pasca-Gym {isGymToday && <span style={{ color: 'var(--cyan)', fontWeight: 800 }}>(Wajib)</span>}: <strong style={{ color: 'var(--cyan)' }}>{coreDone}/{CORE_POST_GYM.length}</strong>
               </span>
             </div>
 
@@ -264,21 +315,59 @@ export const FitnessView: React.FC<FitnessViewProps> = ({
 
           <div className="sep">
             <div className="sep-line" />
-            <div className="sep-label" style={{ color: 'var(--green)' }}>Terapi Scapular (Wajib)</div>
+            <div className="sep-label" style={{ color: 'var(--cyan)', display: 'flex', alignItems: 'center', gap: 6 }}>
+              <Icon name="shield" size={15} /> Latihan Core (Wajib Setelah Gym)
+            </div>
             <div className="sep-line" />
           </div>
 
+          <div
+            style={{
+              padding: '12px 16px',
+              borderRadius: 12,
+              background: 'linear-gradient(135deg, rgba(14, 165, 233, 0.1) 0%, rgba(59, 130, 246, 0.1) 100%)',
+              border: '1px solid rgba(56, 189, 248, 0.3)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 12,
+              fontSize: 13,
+              color: 'var(--text2)',
+              lineHeight: 1.5
+            }}
+          >
+            <div style={{ color: 'var(--cyan)', flexShrink: 0 }}>
+              <Icon name="zap" size={20} />
+            </div>
+            <div>
+              <strong style={{ color: 'var(--cyan)' }}>Protokol Core Pasca-Gym (Wajib): </strong>
+              4 gerakan pengunci stabilitas panggul & spine setelah latihan gym. Selesaikan seluruh set & repetisi berikut.
+            </div>
+          </div>
+
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {SCAPULAR.map((ex, i) => {
+            {CORE_POST_GYM.map((ex, i) => {
               const done = isExDone(ex);
               return (
-                <div key={i} className={`ex-card${done ? ' done' : ''}`} style={{ borderLeftColor: 'var(--green)' }} onClick={() => toggleEx(ex)}>
-                  <div className="ex-num" style={{ borderColor: 'var(--green)', color: 'var(--green)' }}>
+                <div key={i} className={`ex-card${done ? ' done' : ''}`} style={{ borderLeftColor: 'var(--cyan)' }} onClick={() => toggleEx(ex)}>
+                  <div className="ex-num" style={{ borderColor: 'var(--cyan)', color: 'var(--cyan)' }}>
                     {done ? <Icon name="check" size={14} /> : i + 1}
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div className="ex-title">{ex.name}</div>
                     <div className="ex-meta">{ex.detail} — {ex.target}</div>
+                  </div>
+                  <div
+                    style={{
+                      fontSize: 10,
+                      fontWeight: 800,
+                      padding: '3px 8px',
+                      borderRadius: 6,
+                      background: done ? 'rgba(16, 185, 129, 0.15)' : 'rgba(56, 189, 248, 0.15)',
+                      color: done ? '#34d399' : 'var(--cyan)',
+                      border: `1px solid ${done ? 'rgba(16, 185, 129, 0.3)' : 'rgba(56, 189, 248, 0.3)'}`
+                    }}
+                  >
+                    {done ? 'SELESAI' : 'WAJIB'}
                   </div>
                 </div>
               );
@@ -433,6 +522,46 @@ export const FitnessView: React.FC<FitnessViewProps> = ({
                 </div>
               ))}
             </div>
+
+            {(viewWS.location === 'Gym' || viewWS.type?.includes('Gym')) && (
+              <div style={{ marginTop: 20, paddingTop: 16, borderTop: '1px solid var(--border)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 12 }}>
+                  <Icon name="shield" size={15} style={{ color: 'var(--cyan)' }} />
+                  <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--cyan)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                    Latihan Core (Wajib Setelah Gym) — 4 Gerakan
+                  </span>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  {CORE_POST_GYM.map((ex, i) => {
+                    const done = isDoneFor(selDay, ex);
+                    return (
+                      <div key={`wk-core-${i}`} className={`ex-card${done ? ' done' : ''}`} style={{ borderLeftColor: 'var(--cyan)' }} onClick={() => toggleFor(selDay, ex)}>
+                        <div className="ex-num" style={{ borderColor: 'var(--cyan)', color: 'var(--cyan)' }}>
+                          {done ? <Icon name="check" size={14} /> : `C${i + 1}`}
+                        </div>
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <div className="ex-title">{ex.name}</div>
+                          <div className="ex-meta">{ex.detail} — {ex.target}</div>
+                        </div>
+                        <div
+                          style={{
+                            fontSize: 10,
+                            fontWeight: 800,
+                            padding: '3px 8px',
+                            borderRadius: 6,
+                            background: done ? 'rgba(16, 185, 129, 0.15)' : 'rgba(56, 189, 248, 0.15)',
+                            color: done ? '#34d399' : 'var(--cyan)',
+                            border: `1px solid ${done ? 'rgba(16, 185, 129, 0.3)' : 'rgba(56, 189, 248, 0.3)'}`
+                          }}
+                        >
+                          {done ? 'SELESAI' : 'WAJIB'}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}

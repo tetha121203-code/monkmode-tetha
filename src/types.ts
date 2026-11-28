@@ -25,7 +25,7 @@ export interface Exercise {
   sets?: number;
   reps?: string;
   notes?: string;
-  category?: 'primary' | 'secondary' | 'scapular';
+  category?: 'primary' | 'secondary' | 'scapular' | 'core';
 }
 
 export interface WorkoutDay {
@@ -126,3 +126,21 @@ export interface TryoutRecord {
   tkp: number;  // Passing grade: 166, Max: 225
   notes?: string;
 }
+
+export interface RecoveryItem {
+  id: string;
+  name: string;
+  detail: string;
+  target: string;
+  session: 'pagi' | 'malam';
+}
+
+export interface RecoveryProtocol {
+  title: string;
+  subtitle: string;
+  pagi: RecoveryItem[];
+  malam: RecoveryItem[];
+}
+
+export type RecoveryLog = Record<string, boolean>; // `${dateKey}-recovery-${itemId}` -> boolean
+

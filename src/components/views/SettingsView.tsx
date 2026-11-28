@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { DEFAULT_WORKOUT, DEFAULT_TOEFL, DEFAULT_TOEFL_SCHEDULE, DAYS } from '../../data/defaults';
-import { DiaryEntry, HabitLog, ExerciseLog, ToeflPhase, ToeflItem, ToeflProgress, ToeflSchedule, WorkoutSchedule, ToeflDailyProgress, TryoutRecord, WeeklyAnalysis } from '../../types';
+import { DiaryEntry, HabitLog, ExerciseLog, ToeflPhase, ToeflItem, ToeflProgress, ToeflSchedule, WorkoutSchedule, ToeflDailyProgress, TryoutRecord, WeeklyAnalysis, RecoveryLog } from '../../types';
 import { Icon } from '../Icon';
 import { Modal } from '../Modal';
 
@@ -22,6 +22,7 @@ interface SettingsViewProps {
   setToeflDaily?: React.Dispatch<React.SetStateAction<ToeflDailyProgress>>;
   setTryouts?: React.Dispatch<React.SetStateAction<TryoutRecord[]>>;
   setWeeklyAnalysis?: React.Dispatch<React.SetStateAction<WeeklyAnalysis[]>>;
+  setRecoveryLog?: React.Dispatch<React.SetStateAction<RecoveryLog>>;
 }
 
 export const SettingsModal: React.FC<SettingsViewProps> = ({
@@ -41,7 +42,8 @@ export const SettingsModal: React.FC<SettingsViewProps> = ({
   setToeflProg,
   setToeflDaily,
   setTryouts,
-  setWeeklyAnalysis
+  setWeeklyAnalysis,
+  setRecoveryLog
 }) => {
   return (
     <Modal open={open} onClose={onClose} title="Settings & Protocols" wide>
@@ -75,6 +77,7 @@ export const SettingsModal: React.FC<SettingsViewProps> = ({
           setToeflDaily={setToeflDaily}
           setTryouts={setTryouts}
           setWeeklyAnalysis={setWeeklyAnalysis}
+          setRecoveryLog={setRecoveryLog}
         />
       )}
     </Modal>
@@ -89,7 +92,8 @@ const ResetPanel: React.FC<{
   setToeflDaily?: React.Dispatch<React.SetStateAction<ToeflDailyProgress>>;
   setTryouts?: React.Dispatch<React.SetStateAction<TryoutRecord[]>>;
   setWeeklyAnalysis?: React.Dispatch<React.SetStateAction<WeeklyAnalysis[]>>;
-}> = ({ setExDone, setHabitLog, setDiary, setToeflProg, setToeflDaily, setTryouts, setWeeklyAnalysis }) => {
+  setRecoveryLog?: React.Dispatch<React.SetStateAction<RecoveryLog>>;
+}> = ({ setExDone, setHabitLog, setDiary, setToeflProg, setToeflDaily, setTryouts, setWeeklyAnalysis, setRecoveryLog }) => {
   const [confirm, setConfirm] = useState<any>(null);
 
   const resetAll = () => {
@@ -97,6 +101,7 @@ const ResetPanel: React.FC<{
     if (setToeflDaily) setToeflDaily({});
     setHabitLog({});
     setExDone({});
+    if (setRecoveryLog) setRecoveryLog({});
     if (setTryouts) setTryouts([]);
     if (setWeeklyAnalysis) setWeeklyAnalysis([]);
     setDiary([]);
@@ -106,13 +111,14 @@ const ResetPanel: React.FC<{
     { 
       id: 'all', 
       label: 'RESET TOTAL PROGRESS (KICKOFF 12 OKT 2026)', 
-      desc: 'Nolkan seluruh checklist habits, latihan fisik, silabus belajar, dan riwayat untuk memulai fresh dari 12 Oktober 2026', 
-      icon: 'fire', 
+      desc: 'Nolkan seluruh checklist habits, recovery, latihan fisik, silabus belajar, dan riwayat untuk memulai fresh dari 12 Oktober 2026', 
+      icon: 'flame', 
       color: 'var(--red)', 
       fn: resetAll 
     },
     { id: 'toeflprog', label: 'Progress Modul Belajar', desc: 'Hapus semua checklist modul & materi belajar', icon: 'book', color: 'var(--purple)', fn: () => { setToeflProg({}); if (setToeflDaily) setToeflDaily({}); } },
     { id: 'habits', label: 'Daily Habits', desc: 'Hapus riwayat checklist aktivitas harian', icon: 'habits', color: 'var(--green)', fn: () => setHabitLog({}) },
+    { id: 'recovery', label: 'Riwayat Recovery (Posture)', desc: 'Hapus riwayat checklist Posture Correction Pagi & Malam', icon: 'recovery', color: 'var(--cyan)', fn: () => { if (setRecoveryLog) setRecoveryLog({}); } },
     { id: 'exdone', label: 'Riwayat Latihan Fisik', desc: 'Hapus riwayat penyelesaian latihan fisik', icon: 'fitness', color: 'var(--amber)', fn: () => setExDone({}) },
     { id: 'tryouts', label: 'Evaluasi & Benchmark', desc: 'Kosongkan data benchmark performa', icon: 'award', color: 'var(--cyan)', fn: () => { if (setTryouts) setTryouts([]); } },
     { id: 'diary', label: 'Audit & AI History', desc: 'Hapus permanen semua evaluasi diri & jurnal', icon: 'diary', color: 'var(--red)', fn: () => setDiary([]) }
@@ -522,7 +528,7 @@ const WorkoutMgr: React.FC<{ workout: WorkoutSchedule; setWorkout: React.Dispatc
       if (data.isBulk) {
         const newItems = (data.bulkItems || []).map((b: any) => ({
           name: b.name || 'Gerakan Fisik',
-          detail: b.detail || '3 x 10',
+          detail: b.detail || '4–5 x 10–12',
           target: b.target || day.focus || 'Fisik',
           category: 'primary'
         }));
@@ -593,12 +599,12 @@ const WorkoutMgr: React.FC<{ workout: WorkoutSchedule; setWorkout: React.Dispatc
             className="btn btn-ghost" 
             style={{ padding: '6px 12px', fontSize: 12, color: 'var(--cyan)' }} 
             onClick={() => {
-              if (confirm('Kembalikan seluruh jadwal fisik ke split baru (Senin: Gym Back+Chest, Selasa: Home Core+Glute, Rabu: Gym Back+Legs, Jumat: Home Core+Lower Back, Sabtu: Gym Back+Shoulder)?')) {
+              if (confirm('Kembalikan seluruh jadwal fisik ke split baru (Senin: Gym Back+Chest 4–5 set, Selasa: Home Core+Glute, Rabu: Gym Back+Legs 4–5 set, Jumat: Home Core+Lower Back, Sabtu: Gym Back+Shoulder 4–5 set & Core Wajib Pasca-Gym)?')) {
                 setWorkout(DEFAULT_WORKOUT);
               }
             }}
           >
-            Reset Jadwal Baru
+            Reset Jadwal 4–5 Set Baru
           </button>
           <button className="btn btn-ghost" style={{ padding: '6px 12px', fontSize: 12, color: 'var(--blue-hover)' }} onClick={() => setEditEx({ isNew: true, isBulk: true, dayKey: activeDay })}>
             <Icon name="sparkles" size={14} /> AI Bulk Import

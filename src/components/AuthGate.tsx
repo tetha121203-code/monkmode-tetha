@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db } from '../firebase';
-import { Icon } from './Icon';
+import { Icon, CyberShieldLogo } from './Icon';
 
 interface AuthGateProps {
   onLogin: (uid: string) => void;
@@ -49,10 +49,10 @@ export const AuthGate: React.FC<AuthGateProps> = ({ onLogin }) => {
   return (
     <div className="auth-wrap">
       <div className="auth-box fade-up">
-        <div className="auth-logo red-glow">
-          <Icon name="cpu" size={28} />
+        <div className="auth-logo">
+          <CyberShieldLogo size={38} />
         </div>
-        <h1 className="auth-h1">Brutal Transformation</h1>
+        <h1 className="auth-h1">Monk Mode • Obsidian</h1>
         <p className="auth-tagline">
           81 Hari Monk Mode Protocol<br />12 Okt → 31 Des 2026 (Akhir Tahun 2026)
         </p>

@@ -11,6 +11,8 @@ interface HabitsViewProps {
   today: Date;
   dateKey: string;
   fmtDate: string;
+  setTab?: (tab: string) => void;
+  recoveryProg?: { pagiDone: number; pagiTotal: number; malamDone: number; malamTotal: number };
 }
 
 export const HabitsView: React.FC<HabitsViewProps> = ({
@@ -18,7 +20,9 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
   setHabitLog,
   today,
   dateKey,
-  fmtDate
+  fmtDate,
+  setTab,
+  recoveryProg
 }) => {
   const [view, setView] = useState<'today' | 'calendar' | 'chart'>('today');
   const [selHabit, setSelHabit] = useState<string>('toefl');
@@ -164,6 +168,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                 const done = !!selDayData[h.id];
                 const streak = getStreak(h.id);
                 const rate = getRate(h.id);
+                const isRec = h.id === 'recovery';
                 return (
                   <div
                     key={h.id}
@@ -182,26 +187,44 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                           </span>{' '}
                           {h.label}
                         </div>
-                        <div
-                          style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: 5,
-                            padding: '4px 10px',
-                            borderRadius: 8,
-                            background: streak > 0 ? 'rgba(245, 158, 11, 0.15)' : 'rgba(255, 255, 255, 0.05)',
-                            color: streak > 0 ? '#f59e0b' : '#64748b',
-                            border: `1px solid ${streak > 0 ? 'rgba(245, 158, 11, 0.3)' : 'rgba(255, 255, 255, 0.08)'}`,
-                            fontSize: 12,
-                            fontWeight: 800
-                          }}
-                        >
-                          <Icon name="flame" size={14} style={{ color: streak > 0 ? '#f59e0b' : '#64748b' }} />
-                          <span>{streak} Hari Consecutive Streak</span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                          {isRec && setTab && (
+                            <button
+                              type="button"
+                              className="btn btn-ghost"
+                              style={{ fontSize: 11, padding: '4px 10px', color: 'var(--cyan)' }}
+                              onClick={e => {
+                                e.stopPropagation();
+                                setTab('recovery');
+                              }}
+                            >
+                              Menu Recovery →
+                            </button>
+                          )}
+                          <div
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: 5,
+                              color: streak > 0 ? '#f59e0b' : '#64748b',
+                              fontSize: 12,
+                              fontWeight: 800,
+                              fontVariantNumeric: 'tabular-nums'
+                            }}
+                          >
+                            <Icon name="flame" size={14} style={{ color: streak > 0 ? '#f59e0b' : '#64748b' }} />
+                            <span>{streak} Hari Streak</span>
+                          </div>
                         </div>
                       </div>
                       <div style={{ fontSize: 12, color: 'var(--text3)', marginTop: 6, fontWeight: 600 }}>
+                        {h.description && <span style={{ color: 'var(--text2)' }}>{h.description} · </span>}
                         {rate}% konsistensi 30 hari
+                        {isRec && isSelToday && recoveryProg && (
+                          <span style={{ color: 'var(--cyan)', marginLeft: 8, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
+                            · Posture Hari Ini: Pagi {recoveryProg.pagiDone}/{recoveryProg.pagiTotal} & Malam {recoveryProg.malamDone}/{recoveryProg.malamTotal}
+                          </span>
+                        )}
                       </div>
                     </div>
                   </div>

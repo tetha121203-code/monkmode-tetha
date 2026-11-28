@@ -1,9 +1,10 @@
-import { HabitDefinition, RoadmapPhase, ToeflPhase, ToeflSchedule, WorkoutSchedule, Exercise, TryoutRecord } from '../types';
+import { HabitDefinition, RoadmapPhase, ToeflPhase, ToeflSchedule, WorkoutSchedule, Exercise, TryoutRecord, RecoveryProtocol } from '../types';
 
 export const HABITS: HabitDefinition[] = [
   { id: 'nojunkfood', label: 'No Junkfood', color: '#10b981', iconName: 'warn', description: 'Bersih dari makanan olahan & gula berlebih' },
   { id: 'toefl', label: 'Deep Work & Study', color: '#8b5cf6', iconName: 'book', description: 'Protokol Ekstrem: 4–6 Jam Deep Work, High-Income Skills & Problem Solving' },
-  { id: 'workout', label: 'Workout', color: '#f59e0b', iconName: 'fitness', description: 'Disiplin latihan fisik & terapi scapular' },
+  { id: 'workout', label: 'Workout', color: '#f59e0b', iconName: 'fitness', description: 'Disiplin latihan fisik gym, core & hand protocol' },
+  { id: 'recovery', label: 'Recovery', color: '#38bdf8', iconName: 'recovery', description: 'Posture Correction — Di Rumah (Sesi Pagi & Malam Terintegrasi)' },
   { id: 'nofap', label: 'NoFap', color: '#0ea5e9', iconName: 'lock', description: 'Fokus energi & retensi vitalitas penuh' },
 ];
 
@@ -84,30 +85,31 @@ export const DEFAULT_TOEFL: ToeflPhase[] = [
   }
 ];
 
-export const SCAPULAR: Exercise[] = [
-  { name: "Child's Pose", detail: '2 x 30–45 detik', target: 'Thoracic Mobility', category: 'scapular' },
-  { name: "Scapular Y in Child's Pose", detail: '2 x 8–10 reps', target: 'Lower Trapezius', category: 'scapular' },
-  { name: 'Serratus Punch (Berbaring)', detail: '3 x 12–15 reps', target: 'Serratus Anterior', category: 'scapular' },
-  { name: 'Push Up Plus', detail: '3 x 10–12 reps', target: 'Serratus Anterior', category: 'scapular' },
-  { name: 'Plank to Downward Dog', detail: '3 x 8–10 reps', target: 'Serratus & Core', category: 'scapular' },
-  { name: 'Standing Serratus Punches', detail: '3 x 12–15 reps', target: 'Serratus Anterior', category: 'scapular' },
-  { name: 'YTW Prone', detail: '2 x 8 reps per huruf', target: 'Lower & Mid Trap', category: 'scapular' },
+// Latihan Core Wajib Setelah Setiap Sesi Gym
+export const CORE_POST_GYM: Exercise[] = [
+  { name: 'Cable Crunch', detail: '3 set × 12–15 repetisi', target: 'Upper & Middle Abs (Anterior Core)', sets: 3, reps: '12–15', category: 'core' },
+  { name: 'Forearm Plank', detail: '3 set × 30–45 detik', target: 'Isometric Deep Core & Anti-Extension', sets: 3, reps: '30–45 detik', category: 'core' },
+  { name: 'Reverse Crunch', detail: '3 set × 12–15 repetisi', target: 'Lower Abs & Pelvic Control', sets: 3, reps: '12–15', category: 'core' },
+  { name: 'Pallof Press', detail: '2 set × 12 repetisi per sisi', target: 'Anti-Rotation & Obliques', sets: 2, reps: '12 per sisi', category: 'core' },
 ];
+
+// Backward-compatibility alias
+export const SCAPULAR: Exercise[] = CORE_POST_GYM;
 
 export const DEFAULT_WORKOUT: WorkoutSchedule = {
   'Senin': {
     type: 'Gym: Back + Chest',
     location: 'Gym',
     focus: 'Back + Chest (Lat Pulldown, Row, Incline Press, Face Pull)',
-    targetTime: '45–55 menit',
-    notes: 'Gym workout: fokus pada form terkontrol, tarik lat pulldown ke dada bagian atas, jaga stabilitas belikat saat row dan shoulder raises.',
+    targetTime: '50–65 menit',
+    notes: 'Gym workout: fokus form terkontrol, 4–5 set per gerakan (gaboleh 3). Tarik lat pulldown ke dada bagian atas, jaga stabilitas saat row dan shoulder raises. Wajib akhiri dengan Protokol Core Setelah Gym.',
     exercises: [
-      { name: 'Lat Pulldown', detail: '3 × 10–12 reps', target: 'Latissimus Dorsi', sets: 3, reps: '10–12', category: 'primary' },
-      { name: 'Chest-Supported Row', detail: '3 × 10–12 reps', target: 'Rhomboids & Mid Back', sets: 3, reps: '10–12', category: 'primary' },
-      { name: 'Lateral Raises', detail: '3 × 10–12 reps', target: 'Lateral Deltoid (Bahu Samping)', sets: 3, reps: '10–12', category: 'primary' },
-      { name: 'Incline Chest Press Machine', detail: '3 × 10–12 reps', target: 'Upper Chest (Dada Atas)', sets: 3, reps: '10–12', category: 'primary' },
-      { name: 'Face Pull', detail: '3 × 12–15 reps', target: 'Rear Delts & Rotator Cuff', sets: 3, reps: '12–15', category: 'primary' },
-      { name: 'Seated Cable Row', detail: '3 × 10–12 reps', target: 'Punggung Tengah / Lats', sets: 3, reps: '10–12', category: 'primary' }
+      { name: 'Lat Pulldown', detail: '4–5 × 10–12 reps', target: 'Latissimus Dorsi', sets: 4, reps: '10–12', category: 'primary' },
+      { name: 'Chest-Supported Row', detail: '4–5 × 10–12 reps', target: 'Rhomboids & Mid Back', sets: 4, reps: '10–12', category: 'primary' },
+      { name: 'Lateral Raises', detail: '4–5 × 10–12 reps', target: 'Lateral Deltoid (Bahu Samping)', sets: 4, reps: '10–12', category: 'primary' },
+      { name: 'Incline Chest Press Machine', detail: '4–5 × 10–12 reps', target: 'Upper Chest (Dada Atas)', sets: 4, reps: '10–12', category: 'primary' },
+      { name: 'Face Pull', detail: '4–5 × 12–15 reps', target: 'Rear Delts & Rotator Cuff', sets: 4, reps: '12–15', category: 'primary' },
+      { name: 'Seated Cable Row', detail: '4–5 × 10–12 reps', target: 'Punggung Tengah / Lats', sets: 4, reps: '10–12', category: 'primary' }
     ]
   },
   'Selasa': {
@@ -121,33 +123,40 @@ export const DEFAULT_WORKOUT: WorkoutSchedule = {
       { name: 'Forearm Plank', detail: '3 × 20–30 detik', target: 'Anterior Core & Transverse', sets: 3, reps: '20–30 detik', category: 'primary' },
       { name: 'Bird Dog', detail: '2 × 8 per sisi', target: 'Lumbar & Cross Posterior Stability', sets: 2, reps: '8 per sisi', category: 'primary' },
       { name: 'Glute Bridge', detail: '2 × 12–15 reps', target: 'Gluteus Maximus & Pinggul', sets: 2, reps: '12–15', category: 'primary' },
-      { name: 'Plank', detail: '3 × 30 detik', target: 'Core Stability & Scapular Hold', sets: 3, reps: '30 detik', category: 'primary' }
+      { name: 'Plank', detail: '3 × 30 detik', target: 'Core Stability & Posture Hold', sets: 3, reps: '30 detik', category: 'primary' }
     ]
   },
   'Rabu': {
     type: 'Gym: Back + Legs',
     location: 'Gym',
     focus: 'Back + Legs (Lat Pulldown, Row, Leg Press, Leg Curl/Ext)',
-    targetTime: '45–55 menit',
-    notes: 'Gym workout: kombinasi tarikan punggung dan latihan kaki mesin. Pastikan punggung menempel aman di sandaran Leg Press.',
+    targetTime: '50–65 menit',
+    notes: 'Gym workout: 4–5 set per gerakan mesin dan tarikan punggung (gaboleh 3). Pastikan punggung menempel aman di sandaran Leg Press. Wajib akhiri dengan Protokol Core Setelah Gym.',
     exercises: [
-      { name: 'Lat Pulldown', detail: '3 × 10–12 reps', target: 'Latissimus Dorsi', sets: 3, reps: '10–12', category: 'primary' },
-      { name: 'Seated Cable Row', detail: '3 × 10–12 reps', target: 'Mid-Back & Rhomboids', sets: 3, reps: '10–12', category: 'primary' },
-      { name: 'Leg Press', detail: '3 × 10–12 reps', target: 'Quadriceps & Glutes', sets: 3, reps: '10–12', category: 'primary' },
-      { name: 'Seated Leg Curl', detail: '3 × 12–15 reps', target: 'Hamstrings', sets: 3, reps: '12–15', category: 'primary' },
-      { name: 'Leg Extension', detail: '3 × 12–15 reps', target: 'Quadriceps Isolasi', sets: 3, reps: '12–15', category: 'primary' },
-      { name: 'Lat Pulldown', detail: '3 × 10–12 reps', target: 'Lats Finisher & Scapular Control', sets: 3, reps: '10–12', category: 'primary' }
+      { name: 'Lat Pulldown', detail: '4–5 × 10–12 reps', target: 'Latissimus Dorsi', sets: 4, reps: '10–12', category: 'primary' },
+      { name: 'Seated Cable Row', detail: '4–5 × 10–12 reps', target: 'Mid-Back & Rhomboids', sets: 4, reps: '10–12', category: 'primary' },
+      { name: 'Leg Press', detail: '4–5 × 10–12 reps', target: 'Quadriceps & Glutes', sets: 4, reps: '10–12', category: 'primary' },
+      { name: 'Seated Leg Curl', detail: '4–5 × 12–15 reps', target: 'Hamstrings', sets: 4, reps: '12–15', category: 'primary' },
+      { name: 'Leg Extension', detail: '4–5 × 12–15 reps', target: 'Quadriceps Isolasi', sets: 4, reps: '12–15', category: 'primary' },
+      { name: 'Lat Pulldown', detail: '4–5 × 10–12 reps', target: 'Lats Finisher & Scapular Control', sets: 4, reps: '10–12', category: 'primary' }
     ]
   },
   'Kamis': {
-    type: 'Rest & Active Recovery',
-    location: 'Rest',
-    focus: 'Pemulihan Otot & Mobilitas Sendi',
-    targetTime: '20–30 menit santai',
-    notes: 'Hari istirahat aktif untuk adaptasi sistem saraf dan serat otot sebelum sesi stabilitas dan gym berikutnya. Lakukan peregangan ringan dan hidrasi cukup.',
+    type: 'Core & Hand',
+    location: 'Gym',
+    focus: 'Biceps (Otot Depan Lengan), Triceps, Wrist & Core',
+    targetTime: '45–55 menit',
+    notes: 'Fokus Biceps (otot depan lengan), Triceps, Forearm/Wrist, dan Core. Gunakan 3 set terkontrol pada setiap gerakan tanpa mengayunkan pinggang.',
     exercises: [
-      { name: 'Mobilitas Panggul & Hamstring', detail: '10–15 menit peregangan lembut', target: 'Fleksibilitas Sendi', category: 'primary' },
-      { name: 'Jalan Kaki Santai (Brisk Walk)', detail: '15–20 menit intensitas ringan', target: 'Sirkulasi Darah Aktif', category: 'primary' }
+      { name: 'Dumbbell Bicep Curl', detail: '3 × 12', target: 'Biceps (Otot Depan Lengan)', sets: 3, reps: '12', category: 'primary' },
+      { name: 'Hammer Curl', detail: '3 × 12', target: 'Biceps & Brachialis (Otot Depan Lengan)', sets: 3, reps: '12', category: 'primary' },
+      { name: 'Preacher Curl Machine', detail: '3 × 10–12', target: 'Biceps Isolasi (Otot Depan Lengan)', sets: 3, reps: '10–12', category: 'primary' },
+      { name: 'Cable Tricep Pushdown', detail: '3 × 12', target: 'Triceps Lateral & Medial Head', sets: 3, reps: '12', category: 'primary' },
+      { name: 'Overhead Cable Tricep Extension', detail: '3 × 12', target: 'Triceps Long Head', sets: 3, reps: '12', category: 'primary' },
+      { name: 'Dumbbell Wrist Curl', detail: '3 × 15', target: 'Forearm Flexors & Grip', sets: 3, reps: '15', category: 'primary' },
+      { name: 'Plank', detail: '3 × 30–45 detik', target: 'Isometric Deep Core Stability', sets: 3, reps: '30–45 detik', category: 'primary' },
+      { name: 'Churches', detail: '3 × 15–20', target: 'Upper & Middle Core (Crunches)', sets: 3, reps: '15–20', category: 'primary' },
+      { name: 'Cable Churches', detail: '3 × 12–15', target: 'Weighted Core Hypertrophy (Cable Crunch)', sets: 3, reps: '12–15', category: 'primary' }
     ]
   },
   'Jumat': {
@@ -155,7 +164,7 @@ export const DEFAULT_WORKOUT: WorkoutSchedule = {
     location: 'Home',
     focus: 'Core & Lower Back Stability (Cat Cow, Side Plank, Back Extension)',
     targetTime: '30–40 menit',
-    notes: 'Home workout: dekompresi tulang belakang, mobilitas thoraks, dan stabilitas punggung bawah untuk mencegah ketegangan belikat.',
+    notes: 'Home workout: dekompresi tulang belakang, mobilitas thoraks, dan stabilitas punggung bawah untuk mencegah ketegangan.',
     exercises: [
       { name: 'Cat Cow', detail: '3 × 30 detik', target: 'Spinal Articulation & Thoracic Mobility', sets: 3, reps: '30 detik', category: 'primary' },
       { name: 'Plank', detail: '3 × 30 detik per sisi', target: 'Side Plank / Lateral Core Stability', sets: 3, reps: '30 detik per sisi', category: 'primary' },
@@ -169,15 +178,15 @@ export const DEFAULT_WORKOUT: WorkoutSchedule = {
     type: 'Gym: Back + Shoulder',
     location: 'Gym',
     focus: 'Back + Shoulder (Lat Pulldown, Row, Shoulder Press, Lateral Raise, Hammer Curl)',
-    targetTime: '45–55 menit',
-    notes: 'Gym workout: penguatan upper body menyeluruh. Kendalikan tempo gerakan, jangan menyentak beban pada lateral raise dan hammer curl.',
+    targetTime: '50–65 menit',
+    notes: 'Gym workout: penguatan upper body menyeluruh dengan volume tinggi 4–5 set per gerakan (gaboleh 3). Kendalikan tempo gerakan, jangan menyentak beban. Wajib akhiri dengan Protokol Core Setelah Gym.',
     exercises: [
-      { name: 'Lat Pulldown', detail: '3 × 10–12 reps', target: 'Latissimus Dorsi', sets: 3, reps: '10–12', category: 'primary' },
-      { name: 'Chest-Supported Row', detail: '3 × 10–12 reps', target: 'Mid-Back & Scapular Stability', sets: 3, reps: '10–12', category: 'primary' },
-      { name: 'Seated Shoulder Press Machine', detail: '2 × 10–12 reps', target: 'Anterior & Medial Deltoids', sets: 2, reps: '10–12', category: 'primary' },
-      { name: 'Dumbbell Lateral Raise', detail: '3 × 12–15 reps', target: 'Bahu Samping (Lateral Delt)', sets: 3, reps: '12–15', category: 'primary' },
-      { name: 'Reverse Pec Deck', detail: '2 × 12–15 reps', target: 'Rear Deltoid & Postur Belikat', sets: 2, reps: '12–15', category: 'primary' },
-      { name: 'Dumbbell Hammer Curl', detail: '2 × 10–12 reps', target: 'Brachialis & Biceps', sets: 2, reps: '10–12', category: 'primary' }
+      { name: 'Lat Pulldown', detail: '4–5 × 10–12 reps', target: 'Latissimus Dorsi', sets: 4, reps: '10–12', category: 'primary' },
+      { name: 'Chest-Supported Row', detail: '4–5 × 10–12 reps', target: 'Mid-Back & Scapular Stability', sets: 4, reps: '10–12', category: 'primary' },
+      { name: 'Seated Shoulder Press Machine', detail: '4–5 × 10–12 reps', target: 'Anterior & Medial Deltoids', sets: 4, reps: '10–12', category: 'primary' },
+      { name: 'Dumbbell Lateral Raise', detail: '4–5 × 12–15 reps', target: 'Bahu Samping (Lateral Delt)', sets: 4, reps: '12–15', category: 'primary' },
+      { name: 'Reverse Pec Deck', detail: '4–5 × 12–15 reps', target: 'Rear Deltoid & Postur Belikat', sets: 4, reps: '12–15', category: 'primary' },
+      { name: 'Dumbbell Hammer Curl', detail: '4–5 × 10–12 reps', target: 'Brachialis & Biceps', sets: 4, reps: '10–12', category: 'primary' }
     ]
   },
   'Minggu': {
@@ -271,4 +280,24 @@ export const MOODS = [
 ];
 
 export const DEFAULT_TRYOUTS: TryoutRecord[] = [];
+
+export const DEFAULT_RECOVERY: RecoveryProtocol = {
+  title: '1. Posture Correction — Di Rumah',
+  subtitle: 'Protokol Koreksi Postur Harian, Mobilitas Bahu & Dekompresi Tulang Belakang (Pagi & Malam)',
+  pagi: [
+    { id: 'pagi_1', name: 'Chin Tuck', detail: '3 set × 10–12 repetisi (tahan 3 detik)', target: 'Deep Cervical Flexors & Leher', session: 'pagi' },
+    { id: 'pagi_2', name: 'Scapular Retraction', detail: '3 set × 12–15 repetisi terkontrol', target: 'Rhomboids & Mid-Trapezius', session: 'pagi' },
+    { id: 'pagi_3', name: 'Doorway Chest Stretch', detail: '2–3 set × 30 detik peregangan dada', target: 'Pectoralis Major & Minor Release', session: 'pagi' },
+    { id: 'pagi_4', name: 'Pulldown (Resistance Band) 50x', detail: '50x repetisi (bisa dibagi 2–3 set)', target: 'Latissimus Dorsi & Lower Trap Activation', session: 'pagi' },
+    { id: 'pagi_5', name: 'Shoulder Dislocates (Resistance Band) 50x', detail: '50x repetisi rentang gerak penuh', target: 'Mobilitas Sendi Bahu & Kapsul Anterior', session: 'pagi' }
+  ],
+  malam: [
+    { id: 'malam_1', name: 'Dead Haag', detail: '3 set × 20–40 detik menggantung rileks', target: 'Spinal Decompression & Shoulder Overhead Mobility', session: 'malam' },
+    { id: 'malam_2', name: 'Prone YTW Raise', detail: '2–3 set × 8–10 repetisi per posisi', target: 'Lower/Mid Trapezius & Rear Deltoid', session: 'malam' },
+    { id: 'malam_3', name: 'Elbow Pullbacks', detail: '3 set × 12–15 repetisi', target: 'Thoracic Extension & Scapular Control', session: 'malam' },
+    { id: 'malam_4', name: 'External Rotation', detail: '3 set × 12–15 repetisi per sisi', target: 'Infraspinatus, Teres Minor & Rotator Cuff', session: 'malam' },
+    { id: 'malam_5', name: 'Wall Angel', detail: '3 set × 10–12 repetisi punggung rata di dinding', target: 'Postural Alignment & Thoracic Mobility', session: 'malam' }
+  ]
+};
+
 
